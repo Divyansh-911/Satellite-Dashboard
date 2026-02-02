@@ -1,0 +1,234 @@
+/* =========================================
+   RESET & BASE STYLES
+   ========================================= */
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+
+:root {
+    --bg-space: #0b0d17;
+    --panel-bg: rgba(16, 23, 42, 0.9); /* Deep Glassy Navy */
+    --primary: #00f2ff; /* Cyan Neon */
+    --accent: #7000ff;  /* Purple Neon */
+    --danger: #ef4444;  /* Red for Alerts */
+    --success: #4ade80; /* Green for Good Scores */
+    --text: #e2e8f0;
+    --border: 1px solid rgba(0, 242, 255, 0.3);
+}
+
+body {
+    background-color: var(--bg-space);
+    /* High-Res Satellite Earth Background */
+    background-image: url('https://images.unsplash.com/photo-1451187580459-43490279c0fa?q=80&w=2072&auto=format&fit=crop');
+    background-size: cover;
+    background-position: center;
+    color: var(--text);
+    height: 100vh;
+    overflow: hidden; /* Prevent scrolling on desktop */
+}
+
+/* Dark Overlay to make text readable */
+.bg-overlay {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(11, 13, 23, 0.8); 
+    z-index: -1;
+}
+
+/* =========================================
+   LAYOUT & SIDEBAR
+   ========================================= */
+.dashboard-container { display: flex; height: 100vh; }
+
+.sidebar {
+    width: 320px;
+    background: var(--panel-bg);
+    backdrop-filter: blur(12px);
+    border-right: var(--border);
+    padding: 1.5rem;
+    display: flex; flex-direction: column; gap: 1.5rem;
+    z-index: 10;
+    overflow-y: auto; /* Scroll sidebar if too tall */
+}
+
+.brand { display: flex; align-items: center; gap: 12px; margin-bottom: 0.5rem; }
+.logo { height: 42px; object-fit: contain; }
+.brand h1 { font-size: 1.1rem; color: var(--primary); text-transform: uppercase; letter-spacing: 1px; font-weight: 800; }
+.brand span { font-size: 0.75rem; color: #94a3b8; display: block; }
+
+.panel h3 { 
+    font-size: 0.85rem; color: var(--primary); margin-bottom: 1rem; 
+    border-bottom: var(--border); padding-bottom: 8px; 
+    text-transform: uppercase; letter-spacing: 0.5px;
+}
+
+/* =========================================
+   INPUTS & BUTTONS
+   ========================================= */
+.input-group { margin-bottom: 1.2rem; }
+.input-group label { display: block; font-size: 0.75rem; color: #94a3b8; margin-bottom: 6px; font-weight: 600; }
+.input-group .row { display: flex; gap: 5px; }
+
+input {
+    width: 100%; background: rgba(0,0,0,0.4); 
+    border: 1px solid #334155; color: white;
+    padding: 10px; border-radius: 4px; outline: none; 
+    margin-bottom: 5px; font-size: 0.9rem;
+}
+input:focus { border-color: var(--primary); box-shadow: 0 0 10px rgba(0, 242, 255, 0.2); }
+
+/* Language Dropdown Style */
+.dropdown {
+    width: 100%; padding: 10px; background: rgba(0,0,0,0.6); 
+    color: white; border: 1px solid var(--primary); border-radius: 4px;
+    outline: none; cursor: pointer;
+}
+.dropdown option { background: #0f172a; }
+
+.action-row { display: flex; gap: 8px; margin-bottom: 1rem; }
+
+button {
+    cursor: pointer; padding: 12px; border-radius: 4px; font-weight: 700; 
+    border: none; transition: 0.3s; color: white; font-size: 0.85rem;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+
+.btn-gps { background: #0ea5e9; flex: 1; }
+.btn-gps:hover { background: #0284c7; }
+
+.btn-photo { background: #6366f1; flex: 1; }
+.btn-photo:hover { background: #4f46e5; }
+
+.btn-scan { 
+    width: 100%; background: linear-gradient(90deg, var(--accent), var(--primary)); 
+    margin-top: 10px; text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+}
+.btn-scan:hover { filter: brightness(1.2); letter-spacing: 1px; }
+.btn-scan:active { transform: scale(0.98); }
+
+.btn-export { 
+    width: 100%; background: rgba(255,255,255,0.05); border: 1px solid #334155; 
+    margin-bottom: 8px; text-align: left; padding-left: 15px; 
+}
+.btn-export:hover { background: rgba(0, 242, 255, 0.1); border-color: var(--primary); }
+
+.divider { text-align: center; font-size: 0.7rem; color: #64748b; margin: 8px 0; font-weight: bold; }
+
+/* =========================================
+   MAIN CONTENT AREA
+   ========================================= */
+.main-content { flex: 1; padding: 2rem; overflow-y: auto; scroll-behavior: smooth; }
+
+header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 2rem; }
+
+.status-box h2 { font-size: 2rem; font-weight: 300; line-height: 1; color: white; }
+.status-box span { color: var(--primary); font-family: monospace; font-size: 1rem; }
+
+.sat-status { display: flex; gap: 25px; font-size: 0.9rem; color: #94a3b8; background: rgba(0,0,0,0.3); padding: 10px 20px; border-radius: 20px; border: 1px solid #334155; }
+.sat-status strong { color: var(--primary); }
+
+/* =========================================
+   GRID SYSTEM & CARDS
+   ========================================= */
+.grid-container {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr); /* 3 Columns */
+    gap: 1.5rem;
+    padding-bottom: 2rem;
+}
+
+.card {
+    background: var(--panel-bg); border: var(--border); border-radius: 12px;
+    padding: 1.5rem; backdrop-filter: blur(8px);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    transition: transform 0.3s;
+}
+.card:hover { transform: translateY(-2px); border-color: var(--primary); }
+
+/* Wide Card for Important Data (Risk Models) */
+.card.wide { grid-column: span 3; background: rgba(16, 23, 42, 0.95); border-top: 3px solid var(--primary); }
+
+/* Map Card */
+.card.map-card { grid-column: span 3; height: 450px; padding: 0; overflow: hidden; }
+.card.map-card .card-header { padding: 1rem 1.5rem; background: rgba(0,0,0,0.2); }
+
+.card-header h3 { color: var(--primary); margin-bottom: 1rem; font-size: 0.95rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+
+/* =========================================
+   METRICS & VALUES
+   ========================================= */
+.metrics-row { display: flex; justify-content: space-around; text-align: center; flex-wrap: wrap; gap: 15px; }
+
+.metric { min-width: 100px; }
+.metric .value { 
+    display: block; font-size: 2rem; font-weight: 700; color: white; 
+    text-shadow: 0 0 15px rgba(0, 242, 255, 0.3); line-height: 1.2;
+}
+.metric .label { font-size: 0.8rem; color: #94a3b8; display: block; margin-bottom: 4px; }
+.metric .unit { font-size: 0.7rem; color: #64748b; }
+
+/* Special Style for Risk Index Numbers */
+.risk-val {
+    font-size: 2.2rem;
+    font-weight: 800;
+    /* Default shadow, JS changes color to red if high risk */
+    text-shadow: 0 0 15px rgba(255, 255, 255, 0.1); 
+}
+
+/* List Items (Rows inside small cards) */
+.list-item { 
+    display: flex; justify-content: space-between; align-items: center;
+    border-bottom: 1px solid rgba(255,255,255,0.05); padding: 12px 0; 
+}
+.list-item:last-child { border-bottom: none; }
+.list-item span { color: #cbd5e1; font-size: 0.9rem; }
+.list-item strong { color: var(--primary); font-size: 1rem; }
+
+/* Alerts */
+.alert-box { 
+    background: rgba(239, 68, 68, 0.2); border: 1px solid var(--danger); 
+    color: #fca5a5; text-align: center; padding: 12px; margin-top: 15px; 
+    border-radius: 6px; font-weight: bold; animation: pulse 2s infinite; 
+}
+
+@keyframes pulse { 
+    0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); } 
+    70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); } 
+    100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); } 
+}
+
+/* Map Placeholder */
+.map-placeholder {
+    width: 100%; height: 100%; background: #0f172a;
+    display: flex; justify-content: center; align-items: center;
+    color: #64748b; font-size: 1.2rem;
+}
+iframe { width: 100%; height: 100%; border: none; }
+
+/* =========================================
+   MOBILE RESPONSIVENESS (Android/iPhone)
+   ========================================= */
+@media (max-width: 900px) {
+    .grid-container { grid-template-columns: 1fr 1fr; }
+    .card.wide { grid-column: span 2; }
+    .card.map-card { grid-column: span 2; }
+}
+
+@media (max-width: 768px) {
+    .dashboard-container { flex-direction: column; height: auto; overflow: visible; }
+    body { height: auto; overflow-y: auto; }
+    
+    .sidebar { 
+        width: 100%; height: auto; border-right: none; border-bottom: var(--border); 
+        padding: 1rem; gap: 1rem; position: relative;
+    }
+    
+    .main-content { padding: 1rem; }
+    
+    header { flex-direction: column; align-items: flex-start; gap: 10px; margin-bottom: 1.5rem; }
+    .status-box h2 { font-size: 1.5rem; }
+    
+    .grid-container { grid-template-columns: 1fr; } /* Stack everything in 1 column */
+    .card.wide, .card.map-card { grid-column: span 1; }
+    .card.map-card { height: 300px; }
+    
+    .metrics-row { justify-content: space-between; }
+    .metric { width: 45%; margin-bottom: 15px; }
+}

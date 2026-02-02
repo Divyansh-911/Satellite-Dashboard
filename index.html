@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Essential Aquatech - Satellite Eye</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/exif-js"></script>
+</head>
+<body>
+
+    <div class="bg-overlay"></div>
+
+    <div class="dashboard-container">
+        
+        <aside class="sidebar">
+            <div class="brand">
+                <img src="logo.png" alt="Logo" class="logo">
+                <div>
+                    <h1 data-translate="companyName">Essential Aquatech</h1>
+                    <span data-translate="subTitle">Satellite Monitoring Sys</span>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label><i class="fa-solid fa-language"></i> Language</label>
+                <select id="languageDropdown" onchange="changeLanguage()" class="dropdown">
+                    <option value="en">English</option>
+                    <option value="hi">हिन्दी (Hindi)</option>
+                    <option value="bn">বাংলা (Bengali)</option>
+                    <option value="as">অসমীয়া (Assamese)</option>
+                    <option value="mr">मराठी (Marathi)</option>
+                    <option value="ta">தமிழ் (Tamil)</option>
+                    <option value="te">తెలుగు (Telugu)</option>
+                    <option value="kn">ಕನ್ನಡ (Kannada)</option>
+                </select>
+            </div>
+
+            <div class="panel">
+                <h3 data-translate="targetHeading">Target Acquisition</h3>
+                
+                <div class="input-group">
+                   <label>Upload Pond File (CSV/XLSX)</label>
+                   <input type="file" id="pondFile" accept=".csv,.xlsx" onchange="handleFileUpload(this)">
+                </div>
+
+                <div class="divider" data-translate="or">OR</div>
+
+                <div class="input-group">
+                    <label data-translate="lblCoords">Coordinates</label>
+                    <input type="number" id="lat" placeholder="Latitude" onchange="manualLocationUpdate()">
+                    <input type="number" id="lon" placeholder="Longitude" onchange="manualLocationUpdate()">
+                </div>
+
+                <div class="action-row">
+                    <button class="btn-gps" onclick="getGPS()"><i class="fa-solid fa-crosshairs"></i> <span data-translate="btnGPS">GPS</span></button>
+                    <input type="file" id="gpsPhoto" accept="image/*" style="display:none" onchange="extractGPS(this)">
+                    <button class="btn-photo" onclick="document.getElementById('gpsPhoto').click()"><i class="fa-solid fa-camera"></i> <span data-translate="btnPhoto">Photo</span></button>
+                </div>
+
+                <button class="btn-scan" onclick="fetchSatelliteData()">
+                    <i class="fa-solid fa-radar"></i> <span data-translate="btnScan">INITIATE SCAN</span>
+                </button>
+            </div>
+
+         <div class="panel export-panel">
+                <div class="panel-header">
+                    <h2 data-translate="exportHeading">Data Extraction</h2>
+                </div>
+                <div class="button-group" style="display: flex; flex-direction: column; gap: 10px;">
+                    <button class="btn-export" onclick="downloadCSV('current')">
+                        <i class="fa-solid fa-camera"></i> <span data-translate="btnCurrent">Current Snapshot</span>
+                    </button>
+
+                    <button class="btn-export" onclick="downloadCSV('7day')">
+                        <i class="fa-solid fa-calendar-week"></i> <span data-translate="btn7Day">Last 7 Days</span>
+                    </button>
+                    
+                    <button class="btn-export history" onclick="downloadCSV('full')">
+                        <i class="fa-solid fa-database"></i> <span data-translate="btnHistory">Download Full History</span>
+                    </button>
+                </div>
+            </div>        </aside>
+
+        <main class="main-content">
+            <header>
+                <div class="status-box">
+                    <h2><span data-translate="lblTarget">Target</span>: <span id="target-name">None</span></h2>
+                    <span id="target-coords">Lat: -- | Lon: --</span>
+                </div>
+                <div class="sat-status">
+                    <span><i class="fa-solid fa-satellite"></i> SAT: <strong>Sentinel-1/2 + ERA5</strong></span>
+                    <span><i class="fa-solid fa-cloud"></i> <span data-translate="lblCloud">Cloud</span>: <strong id="cloud-cover">--%</strong></span>
+                </div>
+            </header>
+
+            <div class="grid-container">
+                
+                <div class="card wide">
+                    <div class="card-header">
+                        <h3 style="color:#fbbf24"><i class="fa-solid fa-brain"></i> Predictive Risk Models</h3>
+                    </div>
+                    <div class="metrics-row">
+                        <div class="metric">
+                            <span class="label">Oxygen Crash (OCRI)</span>
+                            <span class="value risk-val" id="val-ocri">--</span>
+                            <span class="unit">Risk Index (0-100)</span>
+                        </div>
+                        <div class="metric">
+                            <span class="label">Disease (DSI)</span>
+                            <span class="value risk-val" id="val-dsi">--</span>
+                            <span class="unit">Susceptibility</span>
+                        </div>
+                        <div class="metric">
+                            <span class="label">Feed Efficiency (FERI)</span>
+                            <span class="value risk-val" id="val-feri">--</span>
+                            <span class="unit">Loss Risk</span>
+                        </div>
+                        <div class="metric">
+                            <span class="label">Credit Score</span>
+                            <span class="value" id="val-grade" style="color:#4ade80">--</span>
+                            <span class="unit">Pond Stability</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fa-solid fa-water"></i> Water Quality</h3>
+                    </div>
+                    <div class="list-item"><span>NDWI (Extent)</span><strong id="val-ndwi">--</strong></div>
+                    <div class="list-item"><span>Chlorophyll-a</span><strong id="val-chla">-- mg/m³</strong></div>
+                    <div class="list-item"><span>Turbidity</span><strong id="val-turb">-- NTU</strong></div>
+                    <div class="list-item"><span>CDOM (Organic)</span><strong id="val-cdom">--</strong></div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fa-solid fa-sun"></i> Env. Stress (ERA5/MODIS)</h3>
+                    </div>
+                    <div class="list-item"><span>Evaporation (ET)</span><strong id="val-et">-- mm/d</strong></div>
+                    <div class="list-item"><span>VPD (Stress)</span><strong id="val-vpd">-- kPa</strong></div>
+                    <div class="list-item"><span>Temp (Surface)</span><strong id="val-temp">-- °C</strong></div>
+                    <div class="list-item"><span>Wind Speed</span><strong id="val-wind">-- km/h</strong></div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fa-solid fa-house-flood-water"></i> SAR Flood & Bund</h3>
+                    </div>
+                    <div class="list-item"><span>Persistence</span><strong id="val-persist">--</strong></div>
+                    <div class="list-item"><span>Rain Intensity</span><strong id="val-rain">-- mm/hr</strong></div>
+                    <div class="list-item"><span>Bund Risk</span><strong id="val-bund" style="color:red">--</strong></div>
+                    <div class="list-item"><span>Flood Freq</span><strong id="val-flood">--</strong></div>
+                </div>
+
+                <div class="card map-card">
+                    <div class="card-header">
+                        <h3><i class="fa-solid fa-map"></i> Geo-Spatial Boundary</h3>
+                    </div>
+                    <div class="map-placeholder" id="sat-map">
+                        <p>Waiting for Coordinates...</p>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>

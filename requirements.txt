@@ -1,0 +1,7 @@
+flask
+gunicorn
+flask-cors
+requests
+schedule
+pandas
+openpyxl
