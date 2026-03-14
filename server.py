@@ -15,8 +15,8 @@ app = Flask(__name__, static_url_path='', static_folder='.')
 CORS(app)
 
 # 🔐 CREDENTIALS
-CLIENT_ID = "b03de7d7-02b6-4794-a2ae-ef2c6b421bba"
-CLIENT_SECRET = "1xiYLqljA7EjWaPjOcIBZHiwHOCHSYO2"
+CLIENT_ID = "272c8679-86f4-4623-8b8e-2a9e6584f9fb"
+CLIENT_SECRET = "ALC07L1CKqKwgdNw3LcgU4s0V28dYrbC"
 
 # 🔄 DATABASE INIT
 def init_db():
